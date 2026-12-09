@@ -295,16 +295,17 @@ wheels = [
 
 [[package]]
 name = "pydantic-yaml"
-version = "1.7.0"
+version = "1.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
+    { name = "pydantic-core" },
     { name = "ruamel-yaml" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c1/c9/1952345a95c9699783ea138a0cc47a151189adbbc2be5106fdab3788eaab/pydantic_yaml-1.7.0.tar.gz", hash = "sha256:b7c9420647537166c58ff9b150176a434fbdbae843d076e37011dd7e3e2e0044", size = 96334, upload-time = "2026-06-21T14:11:04.492Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/55/27/3fd319e3cd0bb1b26222ea9e85a797175993bac0e9c1250ed3b8de41b1bc/pydantic_yaml-1.8.1.tar.gz", hash = "sha256:96803729cc8da863be6b57e988dcec8fbfd57002b33e6598be8a5c299e12e20b", size = 21171, upload-time = "2026-12-06T11:49:33.958Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/a5/198079eb0445eeaa28c732e2b87df7e2bf3452a8823a8774398b4104b674/pydantic_yaml-1.7.0-py3-none-any.whl", hash = "sha256:794867172285e444653605c16adfc4b874938ce60132eff24cda4e3c590f75f3", size = 25106, upload-time = "2026-06-21T14:11:03.192Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/55/e361435ba67484509f59bbb2d2bd4803e55f5686a120e5635f080882df3c/pydantic_yaml-1.8.1-py3-none-any.whl", hash = "sha256:4ef7de9c34386d24ba3694d041f8e4897857535d498ff0f34b0f868a1f506bd1", size = 18491, upload-time = "2026-12-06T11:49:32.951Z" },
 ]
 
 [[package]]
