@@ -10,12 +10,16 @@ authors = [{ name = "Timur Iskhakov", email = "me@timur.is" }]
 description = "UK visa invitation letter generator."
 readme = "README.md"
 requires-python = ">=3.11,<4"
+# Lower bounds are the oldest versions the tests pass on, which CI checks with
+# uv's lowest-direct resolution. They aren't raised for security fixes the code
+# doesn't need: a fresh install gets the newest allowed, and an environment that
+# already has an older one is its owner's call.
 dependencies = [
-    "Jinja2>=3.1.6,<4",
-    "phonenumbers>=9.0.28,<10",
-    "pydantic>=2.13.2,<3",
-    "pydantic-yaml>=1.6.0,<2",
-    "ruamel.yaml>=0.18,<0.20",
+    "Jinja2>=3.0,<4",
+    "phonenumbers>=8.8,<10",
+    "pydantic>=2.1,<3",
+    "pydantic-yaml>=1.0,<2",
+    "ruamel.yaml>=0.16,<0.20",
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
