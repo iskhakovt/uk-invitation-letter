@@ -2,5 +2,12 @@ version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/"
+    # One pull request a week for minor and patch updates of the direct
+    # dependencies, rather than one per package as each is released. Major
+    # updates still come one at a time.
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    groups:
+      uv:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
