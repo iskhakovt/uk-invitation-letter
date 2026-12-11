@@ -34,22 +34,54 @@ commands:
             "$HOME/.local/bin/uv" --version
 
 jobs:
-  test:
-    parameters:
-      python-version:
-        type: string
+  # Once, on Python 3.11 and the locked versions. ruff and pyrefly both target
+  # 3.11 through pyproject.toml whatever the interpreter, so one run covers every
+  # Python the tests use. pyrefly does read the installed packages' types, so it
+  # checks against the locked versions only; the floors are covered at runtime
+  # by the lowest-direct test entry.
+  lint:
     docker:
-      - image: cimg/python:<< parameters.python-version >>
+      - image: cimg/python:3.11
     resource_class: small
     steps:
       - checkout
       - install-uv
       - python/install-packages:
           pkg-manager: uv
-          args: --python << parameters.python-version >>
+          args: --python 3.11
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pyrefly check
+
+  test:
+    parameters:
+      python-version:
+        type: string
+      # highest installs uv.lock, which dependabot keeps on the newest version of
+      # each direct dependency. Nobody who installs the package gets that lock:
+      # pip, pipx and uvx resolve against the ranges in pyproject.toml.
+      # lowest-direct re-resolves to the oldest version of each direct dependency
+      # those ranges allow, so the lower bounds are tested too. If it fails on a
+      # dependency, raise that lower bound.
+      resolution:
+        type: enum
+        enum: [highest, lowest-direct]
+        default: highest
+    docker:
+      - image: cimg/python:<< parameters.python-version >>
+    resource_class: small
+    environment:
+      UV_RESOLUTION: << parameters.resolution >>
+    steps:
+      - checkout
+      - install-uv
+      - python/install-packages:
+          pkg-manager: uv
+          args: --python << parameters.python-version >>
+          # The orb keys its venv cache on Python and uv.lock, which both
+          # resolutions share.
+          cache-version: v1-<< parameters.resolution >>
+      - run: uv pip list
       - run: uv run pytest
 
   render-test:
@@ -147,21 +179,34 @@ workflows:
   ci:
     unless: << pipeline.parameters.release >>
     jobs:
+      - lint
       - test:
           matrix:
             parameters:
               python-version: ["3.11", "3.15"]
+              resolution: [highest, lowest-direct]
+            # The lower bounds are only tested on the oldest Python: the oldest
+            # versions allowed don't all have wheels for the newest.
+            exclude:
+              - python-version: "3.15"
+                resolution: lowest-direct
       - render-test
   release:
     when: << pipeline.parameters.release >>
     jobs:
+      - lint
       - test:
           matrix:
             parameters:
               python-version: ["3.11", "3.15"]
+              resolution: [highest, lowest-direct]
+            exclude:
+              - python-version: "3.15"
+                resolution: lowest-direct
       - render-test
       - release:
           requires:
+            - lint
             - test
             - render-test
           filters:
@@ -169,10 +214,20 @@ workflows:
               only: main
   cd:
     jobs:
+      - lint:
+          filters:
+            tags:
+              only: /.*/
+            branches:
+              ignore: /.*/
       - test:
           matrix:
             parameters:
               python-version: ["3.11", "3.15"]
+              resolution: [highest, lowest-direct]
+            exclude:
+              - python-version: "3.15"
+                resolution: lowest-direct
           filters:
             tags:
               only: /.*/
@@ -187,6 +242,7 @@ workflows:
       - publish:
           context: pypi-public
           requires:
+            - lint
             - test
             - render-test
           filters:
